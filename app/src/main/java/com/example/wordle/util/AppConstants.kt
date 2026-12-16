@@ -2,8 +2,13 @@ package com.example.wordle.util
 
 object AppConstants {
     const val APP_URL = "https://kiral-oyun.kelime-duellosu.workers.dev/"
-    const val DARK_BG = "#121212"
-    const val SPLASH_BG = "#4A0E17"
+    // Site temas? (koyu mor)
+    const val DARK_BG = "#18141E"
+    const val SURFACE_BG = "#25202E"
+    const val GOLD = "#F5B027"
+    const val FOREGROUND = "#F2F2F5"
+    const val MUTED = "#9E98A8"
+
     const val CHANNEL_ID = "daily_reminders"
     const val CHANNEL_NAME = "G?nl?k hat?rlatmalar"
     const val CHANNEL_DESC = "Kelime D?ellosu g?nl?k kelime hat?rlatmalar?"
