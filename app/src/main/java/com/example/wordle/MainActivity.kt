@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
 
     private val requestNotificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { _ ->
-            // ?zin sonucu ne olursa olsun zamanlama yap?l?r; izin sonradan verilirse i?ler bildirim g?sterir.
+            // İzin sonucu ne olursa olsun zamanlama yapılır; izin sonradan verilirse işler bildirim gösterir.
             ReminderScheduler.scheduleAll(applicationContext)
         }
 
@@ -49,12 +49,12 @@ class MainActivity : ComponentActivity() {
             when {
                 granted -> ReminderScheduler.scheduleAll(applicationContext)
                 !askedOnce -> {
-                    // ?lk a??l??ta bir kez sor; callback i?inde scheduleAll ?a?r?l?r.
+                    // İlk açılışta bir kez sor; callback içinde scheduleAll çağrılır.
                     prefs.edit().putBoolean(AppConstants.KEY_NOTIFICATIONS_SCHEDULED, true).apply()
                     requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
                 else -> {
-                    // Daha ?nce soruldu/reddedildi: yine de planla (izin sonradan verilirse ?al???r).
+                    // Daha önce soruldu/reddedildi: yine de planla (izin sonradan verilirse çalışır).
                     ReminderScheduler.scheduleAll(applicationContext)
                 }
             }

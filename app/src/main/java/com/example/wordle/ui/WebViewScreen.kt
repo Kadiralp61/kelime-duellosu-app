@@ -71,7 +71,7 @@ fun WordleWebViewScreen(
                                 }
                                 view?.context?.startActivity(intent)
                             } catch (_: Exception) {
-                                // Mail uygulamas? yoksa yoksay.
+                                // Mail uygulaması yoksa yoksay.
                             }
                             return true
                         }
@@ -89,7 +89,7 @@ fun WordleWebViewScreen(
                         error: WebResourceError?
                     ) {
                         super.onReceivedError(view, request, error)
-                        // Sadece ana sayfa y?klemesi ba?ar?s?z olursa offline ekran?na d??.
+                        // Sadece ana sayfa yüklemesi başarısız olursa offline ekranına düş.
                         if (request?.isForMainFrame == true) {
                             onConnectionProblem()
                         }

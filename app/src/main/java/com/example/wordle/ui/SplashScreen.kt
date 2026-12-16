@@ -52,14 +52,14 @@ fun SplashScreen() {
             }
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Kelime D?ellosu",
+                text = "Kelime Düellosu",
                 color = fg,
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "G?n?n kelimesini bul",
+                text = "Günün kelimesini bul",
                 color = gold,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold

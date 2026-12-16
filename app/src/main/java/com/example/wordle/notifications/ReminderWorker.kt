@@ -13,13 +13,13 @@ class ReminderWorker(
         val slot = inputData.getString(KEY_SLOT) ?: return Result.success()
         val (title, message, notificationId) = when (slot) {
             SLOT_NOON -> Triple(
-                "G?n?n kelimesi seni bekliyor",
-                "??le molas?nda bug?n?n kelimesini ??zmeye ne dersin?",
+                "Günün kelimesi seni bekliyor",
+                "Öğle molasında bugünün kelimesini çözmeye ne dersin?",
                 NOTIF_ID_NOON
             )
             SLOT_EVENING -> Triple(
-                "Ak?am d?ellosu zaman?",
-                "G?n?n kelimesini ka??rma! Bir tur oynay?p serini koru.",
+                "Akşam düellosu zamanı",
+                "Günün kelimesini kaçırma! Bir tur oynayıp serini koru.",
                 NOTIF_ID_EVENING
             )
             else -> return Result.success()
@@ -27,7 +27,7 @@ class ReminderWorker(
 
         NotificationHelper.showDailyReminder(applicationContext, title, message, notificationId)
 
-        // Bir sonraki g?n ayn? saat i?in yeniden planla.
+        // Bir sonraki gün aynı saat için yeniden planla.
         ReminderScheduler.scheduleNextForSlot(applicationContext, slot)
         return Result.success()
     }

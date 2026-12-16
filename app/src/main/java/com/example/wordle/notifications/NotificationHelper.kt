@@ -57,7 +57,7 @@ object NotificationHelper {
         try {
             NotificationManagerCompat.from(context).notify(notificationId, notification)
         } catch (_: SecurityException) {
-            // POST_NOTIFICATIONS izni verilmemi?se sessizce ge?.
+            // POST_NOTIFICATIONS izni verilmemişse sessizce geç.
         }
     }
 }

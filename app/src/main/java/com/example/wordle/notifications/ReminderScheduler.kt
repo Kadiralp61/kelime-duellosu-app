@@ -13,7 +13,7 @@ object ReminderScheduler {
 
     data class ReminderSlot(val name: String, val hour: Int, val minute: Int)
 
-    // Kullan?c? iste?i: sabah 12:00 ve ak?am 20:00.
+    // Kullanıcı isteği: sabah 12:00 ve akşam 20:00.
     val SLOTS = listOf(
         ReminderSlot(ReminderWorker.SLOT_NOON, 12, 0),
         ReminderSlot(ReminderWorker.SLOT_EVENING, 20, 0),
@@ -25,7 +25,7 @@ object ReminderScheduler {
             cancelAll(context)
             return
         }
-        // ?zin yoksa da planla; izin verildi?inde i?ler ?al???nca bildirim g?sterilir.
+        // İzin yoksa da planla; izin verildiğinde işler çalışınca bildirim gösterilir.
         SLOTS.forEach { slot -> scheduleNextForSlot(context, slot.name, replace) }
         prefs.edit().putBoolean(AppConstants.KEY_NOTIFICATIONS_SCHEDULED, true).apply()
     }

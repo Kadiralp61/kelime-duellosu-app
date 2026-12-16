@@ -56,7 +56,7 @@ fun NoInternetScreen(onRetry: () -> Unit) {
             }
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "?nternet Ba?lant?s? Yok",
+                text = "İnternet Bağlantısı Yok",
                 color = fg,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
@@ -64,7 +64,7 @@ fun NoInternetScreen(onRetry: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "Kelime D?ellosu'nu oynayabilmek i?in aktif bir internet ba?lant?s?na ihtiyac?n var.",
+                text = "Kelime Düellosu'nu oynayabilmek için aktif bir internet bağlantısına ihtiyacın var.",
                 color = muted,
                 fontSize = 15.sp,
                 lineHeight = 22.sp,
