@@ -4,9 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.view.ViewGroup
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
@@ -47,9 +49,18 @@ fun WordleWebViewScreen(
                 setBackgroundColor(Color.parseColor(AppConstants.DARK_BG))
                 overScrollMode = WebView.OVER_SCROLL_NEVER
 
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    @Suppress("DEPRECATION")
+                    isForceDarkAllowed = false
+                }
+
                 settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        isAlgorithmicDarkeningAllowed = false
+                    }
+                    cacheMode = WebSettings.LOAD_NO_CACHE
                     useWideViewPort = true
                     loadWithOverviewMode = true
                     databaseEnabled = true
