@@ -22,13 +22,13 @@ object WebViewConfig {
                     style.id = 'kd-app-style';
                     style.type = 'text/css';
                     style.innerHTML = `
-                        body, html, #root, main, #app, .min-h-screen {
+                        body, html, #root, #app {
                             background-color: #121212 !important;
                         }
                         h1, h2, h3, h4, h5, h6, .text-foreground, [class*="title"] {
                             color: #f3f4f6 !important;
                         }
-                        p, span, .text-muted-foreground {
+                        p, .text-muted-foreground {
                             color: #9ca3af !important;
                         }
                     `;
