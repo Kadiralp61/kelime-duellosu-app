@@ -17,17 +17,15 @@ object NotificationHelper {
     fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val existing = manager.getNotificationChannel(AppConstants.CHANNEL_ID)
-            if (existing == null) {
-                val channel = NotificationChannel(
-                    AppConstants.CHANNEL_ID,
-                    AppConstants.CHANNEL_NAME,
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply {
-                    description = AppConstants.CHANNEL_DESC
-                }
-                manager.createNotificationChannel(channel)
+            // Kanal zaten varsa ad ve açıklaması güncellenir; kullanıcı ayarları korunur.
+            val channel = NotificationChannel(
+                AppConstants.CHANNEL_ID,
+                AppConstants.CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = AppConstants.CHANNEL_DESC
             }
+            manager.createNotificationChannel(channel)
         }
     }
 
