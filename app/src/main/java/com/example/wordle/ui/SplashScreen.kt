@@ -31,7 +31,7 @@ fun SplashScreen() {
 
     DesignCanvas(
         art = R.drawable.splash_art,
-        artDescription = "Kelimeris. Günün kelimesini bul",
+        artDescription = "Kelimeris. Günün kelimesini bul. Kelime Düellosu",
         topColor = Color(0xFF17162F),
         bottomColor = Color(0xFF141121)
     ) {
