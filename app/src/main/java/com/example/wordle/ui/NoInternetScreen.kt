@@ -21,7 +21,7 @@ fun NoInternetScreen(onRetry: () -> Unit) {
         bottomColor = Color(0xFF181428)
     ) {
         DesignText(
-            text = "Kelimeris'i oynayabilmek için aktif bir internet\nbağlantısına ihtiyacın var.",
+            text = "Kelimeris’i oynayabilmek için aktif bir internet\nbağlantısına ihtiyacın var.",
             color = Color(0xFFBDB9C6),
             y = 970f,
             height = 78f,
