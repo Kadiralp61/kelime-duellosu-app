@@ -1,7 +1,7 @@
 package com.example.wordle.util
 
 object WebViewConfig {
-    const val USER_AGENT_SUFFIX = " KelimeDuellosuApp/1.1"
+    const val USER_AGENT_SUFFIX = " KelimerisApp/1.2"
 
     // Sadece Lovable rozetlerini/footer gizler; site CSS'ine mudahale etmez.
     val CLEANUP_JS: String = """

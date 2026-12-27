@@ -19,7 +19,7 @@ fun WordleApp() {
 
     LaunchedEffect(Unit) {
         hasInternet = isNetworkAvailable(context)
-        delay(1500L)
+        delay(SPLASH_DURATION_MS.toLong())
         showSplash = false
     }
 
