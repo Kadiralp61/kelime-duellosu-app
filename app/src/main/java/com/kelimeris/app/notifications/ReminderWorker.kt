@@ -1,4 +1,4 @@
-package com.example.wordle.notifications
+package com.kelimeris.app.notifications
 
 import android.content.Context
 import androidx.work.CoroutineWorker

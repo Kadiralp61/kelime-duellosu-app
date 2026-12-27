@@ -1,4 +1,4 @@
-package com.example.wordle.ui
+package com.kelimeris.app.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.example.wordle.R
+import com.kelimeris.app.R
 
 @Composable
 fun NoInternetScreen(onRetry: () -> Unit) {

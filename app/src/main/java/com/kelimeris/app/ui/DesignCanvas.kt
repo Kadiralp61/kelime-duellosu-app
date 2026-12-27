@@ -1,4 +1,4 @@
-package com.example.wordle.ui
+package com.kelimeris.app.ui
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image

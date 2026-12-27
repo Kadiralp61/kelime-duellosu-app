@@ -1,7 +1,8 @@
-package com.example.wordle.util
+package com.kelimeris.app.util
 
 object AppConstants {
-    const val APP_URL = "https://kelimeris.com/"
+    const val APP_HOST = "kelimeris.com"
+    const val APP_URL = "https://$APP_HOST/"
     // Site teması (koyu mor)
     const val DARK_BG = "#18141E"
 
