@@ -32,7 +32,7 @@ private const val DESIGN_WIDTH = 672f
 private const val DESIGN_HEIGHT = 1456f
 
 /** Kısa ekranlarda üstten ve alttan kırpılabilecek boşluk düşüldükten sonra kalan yükseklik. */
-private const val DESIGN_SAFE_HEIGHT = 1360f
+private const val DESIGN_SAFE_HEIGHT = 1400f
 
 /** Tasarım pikselini ekrandaki dp karşılığına çevirir. */
 class DesignScope(private val dpPerPx: Float) {
