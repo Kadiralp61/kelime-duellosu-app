@@ -1,4 +1,4 @@
-package com.example.wordle
+package com.kelimeris.app
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -6,12 +6,14 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import com.example.wordle.notifications.ReminderScheduler
-import com.example.wordle.ui.WordleApp
-import com.example.wordle.util.AppConstants
+import com.kelimeris.app.notifications.ReminderScheduler
+import com.kelimeris.app.ui.KelimerisApp
+import com.kelimeris.app.util.AppConstants
 
 class MainActivity : ComponentActivity() {
 
@@ -24,13 +26,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = Color.parseColor(AppConstants.DARK_BG)
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility =
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
+        // Tüm ekranlar koyu; sistem çubukları saydam, simgeleri açık renk.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
 
         setContent {
-            WordleApp()
+            KelimerisApp()
         }
 
         setupDailyReminders()

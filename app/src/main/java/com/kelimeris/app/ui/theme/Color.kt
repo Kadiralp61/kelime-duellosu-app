@@ -1,4 +1,4 @@
-package com.example.wordle.ui.theme
+package com.kelimeris.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

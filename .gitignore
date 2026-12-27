@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# İmza anahtarı ve parolaları
+keystore.properties
+*.jks
+*.keystore

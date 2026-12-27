@@ -1,11 +1,11 @@
-package com.example.wordle.notifications
+package com.kelimeris.app.notifications
 
 import android.content.Context
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-import com.example.wordle.util.AppConstants
+import com.kelimeris.app.util.AppConstants
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 

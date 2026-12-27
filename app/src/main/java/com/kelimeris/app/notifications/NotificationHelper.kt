@@ -1,4 +1,4 @@
-package com.example.wordle.notifications
+package com.kelimeris.app.notifications
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,9 +8,9 @@ import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.example.wordle.MainActivity
-import com.example.wordle.R
-import com.example.wordle.util.AppConstants
+import com.kelimeris.app.MainActivity
+import com.kelimeris.app.R
+import com.kelimeris.app.util.AppConstants
 
 object NotificationHelper {
 
@@ -43,7 +43,7 @@ object NotificationHelper {
         )
 
         val notification = NotificationCompat.Builder(context, AppConstants.CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

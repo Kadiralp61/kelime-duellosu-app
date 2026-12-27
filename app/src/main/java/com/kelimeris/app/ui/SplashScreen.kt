@@ -1,4 +1,4 @@
-package com.example.wordle.ui
+package com.kelimeris.app.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -18,7 +18,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import com.example.wordle.R
+import com.kelimeris.app.R
 
 const val SPLASH_DURATION_MS = 1500
 

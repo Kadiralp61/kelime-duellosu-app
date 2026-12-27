@@ -1,4 +1,4 @@
-package com.example.wordle.util
+package com.kelimeris.app.util
 
 import android.content.Context
 import android.net.ConnectivityManager
