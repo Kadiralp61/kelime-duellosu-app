@@ -6,9 +6,11 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.net.http.SslError
 import android.os.Build
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -36,6 +38,7 @@ import com.kelimeris.app.util.AppConstants
 import com.kelimeris.app.util.opensInsideApp
 
 private const val USER_AGENT_SUFFIX = " KelimerisApp/1.3"
+private const val MAX_RELOADS_AFTER_CRASH = 1
 
 @Composable
 fun GameWebViewScreen(
@@ -44,7 +47,8 @@ fun GameWebViewScreen(
 ) {
     val context = LocalContext.current
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
-    // WebView işlemi çökerse sayı artar ve yeni bir WebView kurulur.
+    // WebView işlemi çökerse sayı artar ve yeni bir WebView kurulur; çökme sürerse
+    // sonsuz döngü yerine "Tekrar Dene" ekranı gösterilir.
     var generation by remember { mutableIntStateOf(0) }
 
     BackHandler(enabled = true) {
@@ -69,7 +73,7 @@ fun GameWebViewScreen(
                     onConnectionProblem = onConnectionProblem,
                     onRendererGone = {
                         webViewRef = null
-                        generation++
+                        if (generation < MAX_RELOADS_AFTER_CRASH) generation++ else onConnectionProblem()
                     }
                 ).also {
                     it.loadUrl(url)
@@ -136,6 +140,15 @@ private fun createGameWebView(
             super.onReceivedError(view, request, error)
             // Sadece ana sayfa yüklemesi başarısız olursa offline ekranına düş.
             if (request.isForMainFrame) {
+                onConnectionProblem()
+            }
+        }
+
+        @SuppressLint("WebViewClientOnReceivedSslError")
+        override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
+            // Güvensiz bağlantı asla kabul edilmez; boş ekran yerine tekrar deneme ekranı açılır.
+            handler.cancel()
+            if (opensInsideApp(error.url)) {
                 onConnectionProblem()
             }
         }
