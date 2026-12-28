@@ -1,81 +1,60 @@
 package com.kelimeris.app.notifications
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
+import android.content.Intent
 import com.kelimeris.app.util.AppConstants
-import java.util.Calendar
-import java.util.concurrent.TimeUnit
 
+/**
+ * Hatırlatmaları AlarmManager ile kurar. WorkManager işleri telefon uyku modundayken (Doze)
+ * çalışmadığı için bildirimler ancak uygulama açılınca geliyordu.
+ */
 object ReminderScheduler {
 
-    data class ReminderSlot(val name: String, val hour: Int, val minute: Int)
-
-    // Kullanıcı isteği: sabah 12:00 ve akşam 20:00.
-    val SLOTS = listOf(
-        ReminderSlot(ReminderWorker.SLOT_NOON, 12, 0),
-        ReminderSlot(ReminderWorker.SLOT_EVENING, 20, 0),
-    )
-
-    fun scheduleAll(context: Context, replace: Boolean = false) {
+    /** Her hatırlatmanın sıradaki alarmını kurar; kurulu alarm varsa yenisiyle değişir. */
+    fun scheduleAll(context: Context) {
         val prefs = context.getSharedPreferences(AppConstants.PREFS_NAME, Context.MODE_PRIVATE)
         if (!prefs.getBoolean(AppConstants.KEY_NOTIFICATIONS_ENABLED, true)) {
             cancelAll(context)
             return
         }
-        // İzin yoksa da planla; izin verildiğinde işler çalışınca bildirim gösterilir.
-        SLOTS.forEach { slot -> scheduleNextForSlot(context, slot.name, replace) }
+        // İzin yoksa da planla; izin sonradan verilirse alarm çalınca bildirim gösterilir.
+        ReminderSlot.entries.forEach { slot -> scheduleNext(context, slot) }
         prefs.edit().putBoolean(AppConstants.KEY_NOTIFICATIONS_SCHEDULED, true).apply()
     }
 
-    fun scheduleNextForSlot(context: Context, slotName: String, replace: Boolean = true) {
-        val slot = SLOTS.firstOrNull { it.name == slotName } ?: return
-        val prefs = context.getSharedPreferences(AppConstants.PREFS_NAME, Context.MODE_PRIVATE)
-        if (!prefs.getBoolean(AppConstants.KEY_NOTIFICATIONS_ENABLED, true)) return
-
-        val delayMs = millisUntilNext(slot.hour, slot.minute)
-
-        val request = OneTimeWorkRequestBuilder<ReminderWorker>()
-            .setInitialDelay(delayMs, TimeUnit.MILLISECONDS)
-            .addTag(tagFor(slot.name))
-            .setInputData(workDataOf(ReminderWorker.KEY_SLOT to slot.name))
-            .build()
-
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            uniqueNameFor(slot.name),
-            if (replace) ExistingWorkPolicy.REPLACE else ExistingWorkPolicy.KEEP,
-            request
+    fun scheduleNext(context: Context, slot: ReminderSlot) {
+        // Tam zamanlı alarm özel izin ister; bu tür izinsizdir ve uyku modunda da çalışır,
+        // yalnızca biraz gecikebilir.
+        alarmManager(context).setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            slot.nextTriggerMillis(),
+            pendingIntentFor(context, slot)
         )
     }
 
     fun cancelAll(context: Context) {
-        SLOTS.forEach { slot ->
-            WorkManager.getInstance(context).cancelUniqueWork(uniqueNameFor(slot.name))
+        ReminderSlot.entries.forEach { slot ->
+            alarmManager(context).cancel(pendingIntentFor(context, slot))
         }
     }
 
     fun setEnabled(context: Context, enabled: Boolean) {
         val prefs = context.getSharedPreferences(AppConstants.PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putBoolean(AppConstants.KEY_NOTIFICATIONS_ENABLED, enabled).apply()
-        if (enabled) scheduleAll(context, replace = true) else cancelAll(context)
+        if (enabled) scheduleAll(context) else cancelAll(context)
     }
 
-    private fun millisUntilNext(hour: Int, minute: Int): Long {
-        val now = Calendar.getInstance()
-        val next = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-            if (timeInMillis <= now.timeInMillis) {
-                add(Calendar.DAY_OF_YEAR, 1)
-            }
-        }
-        return next.timeInMillis - now.timeInMillis
-    }
+    private fun alarmManager(context: Context) =
+        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    private fun uniqueNameFor(slot: String): String = "reminder_$slot"
-    private fun tagFor(slot: String): String = "daily_reminder_$slot"
+    private fun pendingIntentFor(context: Context, slot: ReminderSlot): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            slot.notificationId,
+            Intent(context, ReminderReceiver::class.java)
+                .putExtra(ReminderReceiver.EXTRA_SLOT, slot.name),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 }
