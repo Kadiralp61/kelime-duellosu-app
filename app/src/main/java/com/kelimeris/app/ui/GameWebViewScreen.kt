@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.net.http.SslError
 import android.os.Build
+import android.view.View
 import android.view.ViewGroup
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.SslErrorHandler
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,9 +42,22 @@ import com.kelimeris.app.util.opensInsideApp
 private const val USER_AGENT_SUFFIX = " KelimerisApp/1.3"
 private const val MAX_RELOADS_AFTER_CRASH = 1
 
+/** Bağlantı yokken yüklenemeyen görselleri, sayfayı yenilemeden (oyunu bozmadan) yeniden ister. */
+private const val RELOAD_BROKEN_IMAGES = """
+document.querySelectorAll('img').forEach(function (img) {
+  if (img.complete && !img.naturalWidth && img.src) { var src = img.src; img.src = ''; img.src = src; }
+});
+"""
+
+/**
+ * @param covered Üstünde başka ekran var; sayfa kapatılmadan gizlenir ve kaldığı yerden sürer.
+ * @param connected Bağlantı durumu; geri gelince kesintide yüklenemeyen görseller tamamlanır.
+ */
 @Composable
 fun GameWebViewScreen(
     url: String = AppConstants.APP_URL,
+    covered: Boolean = false,
+    connected: Boolean = true,
     onConnectionProblem: () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -51,13 +66,24 @@ fun GameWebViewScreen(
     // sonsuz döngü yerine "Tekrar Dene" ekranı gösterilir.
     var generation by remember { mutableIntStateOf(0) }
 
-    BackHandler(enabled = true) {
+    BackHandler(enabled = !covered) {
         val webView = webViewRef
         if (webView?.canGoBack() == true) {
             webView.goBack()
         } else {
             (context as? Activity)?.finish()
         }
+    }
+
+    LaunchedEffect(webViewRef, covered) {
+        webViewRef?.run {
+            // Gizli WebView dokunma almaz; onPause sayfaya görünmediğini bildirir.
+            visibility = if (covered) View.INVISIBLE else View.VISIBLE
+            if (covered) onPause() else onResume()
+        }
+    }
+    LaunchedEffect(webViewRef, connected) {
+        if (connected) webViewRef?.evaluateJavascript(RELOAD_BROKEN_IMAGES, null)
     }
 
     key(generation) {
@@ -80,7 +106,10 @@ fun GameWebViewScreen(
                     webViewRef = it
                 }
             },
-            onRelease = { it.destroy() }
+            onRelease = {
+                if (webViewRef === it) webViewRef = null
+                it.destroy()
+            }
         )
     }
 }

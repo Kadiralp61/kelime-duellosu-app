@@ -17,20 +17,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import com.kelimeris.app.util.AppConstants
 import com.kelimeris.app.util.opensInsideApp
-import com.kelimeris.app.util.watchConnection
 import java.io.ByteArrayInputStream
 
 private const val OFFLINE_ROOT = "https://${WebViewAssetLoader.DEFAULT_DOMAIN}/"
@@ -41,8 +39,7 @@ private const val OFFLINE_URL = "${OFFLINE_ROOT}index.html"
  * Hiçbir ağ isteği yapmaz. [onLeave] oyuncu çevrimiçine dönmek ya da çıkmak isteyince çağrılır.
  */
 @Composable
-fun OfflineGameScreen(onLeave: () -> Unit) {
-    val context = LocalContext.current
+fun OfflineGameScreen(online: Boolean, onLeave: () -> Unit) {
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
     BackHandler {
@@ -51,11 +48,8 @@ fun OfflineGameScreen(onLeave: () -> Unit) {
     }
 
     // Sayfa bağlantı durumunu navigator.onLine ile öğrenir ve "Çevrimiçine dön" düğmesini gösterir.
-    webViewRef?.let { webView ->
-        DisposableEffect(webView) {
-            val stopWatching = watchConnection(context) { webView.setNetworkAvailable(it) }
-            onDispose { stopWatching() }
-        }
+    LaunchedEffect(webViewRef, online) {
+        webViewRef?.setNetworkAvailable(online)
     }
 
     AndroidView(

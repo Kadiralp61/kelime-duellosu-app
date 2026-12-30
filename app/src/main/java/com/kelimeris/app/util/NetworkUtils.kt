@@ -15,34 +15,69 @@ fun isNetworkAvailable(context: Context): Boolean {
     return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
 }
 
+enum class ConnectionState {
+    /** İnternete çıkılabildiği doğrulandı. */
+    ONLINE,
+
+    /** Ağ var ama Android internete çıkıldığını (henüz) doğrulamadı; bazı ağlarda hiç doğrulanmaz. */
+    UNVERIFIED,
+
+    /** Ağ yok ya da çalışan ağın interneti kesildi. */
+    OFFLINE
+}
+
+/** Android'in ağ bildirimlerini [ConnectionState] değerine çevirir. */
+class ConnectionTracker<N> {
+    private var current: N? = null
+    private var wasOnline = false
+
+    fun onCapabilities(network: N, internet: Boolean, validated: Boolean): ConnectionState {
+        if (network != current) {
+            current = network
+            wasOnline = false
+        }
+        return when {
+            !internet -> ConnectionState.OFFLINE
+            validated -> ConnectionState.ONLINE.also { wasOnline = true }
+            wasOnline -> ConnectionState.OFFLINE
+            else -> ConnectionState.UNVERIFIED
+        }
+    }
+
+    fun onLost(): ConnectionState {
+        current = null
+        wasOnline = false
+        return ConnectionState.OFFLINE
+    }
+}
+
 /**
- * İnternete gerçekten çıkılabildiğini (yalnızca Wi-Fi'ye bağlı olmayı değil) izler ve
- * [onChange] işlevini ana iş parçacığında çağırır. Dönen işlev izlemeyi durdurur.
+ * Bağlantıyı izler ve durum değiştikçe [onChange] işlevini ana iş parçacığında çağırır.
+ * Dönen işlev izlemeyi durdurur.
  */
-fun watchConnection(context: Context, onChange: (Boolean) -> Unit): () -> Unit {
+fun watchConnection(context: Context, onChange: (ConnectionState) -> Unit): () -> Unit {
     val connectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     val handler = Handler(Looper.getMainLooper())
+    val tracker = ConnectionTracker<Network>()
     var stopped = false
-    var last: Boolean? = null
-    fun report(online: Boolean) {
-        handler.post {
-            if (!stopped && last != online) {
-                last = online
-                onChange(online)
-            }
-        }
+    fun report(state: ConnectionState) {
+        handler.post { if (!stopped) onChange(state) }
     }
 
     val callback = object : ConnectivityManager.NetworkCallback() {
         override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-            report(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED))
+            report(
+                tracker.onCapabilities(
+                    network,
+                    internet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+                    validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                )
+            )
         }
 
-        override fun onLost(network: Network) = report(false)
+        override fun onLost(network: Network) = report(tracker.onLost())
     }
-    // Bağlantı yoksa geri çağrı hiç gelmez; başlangıç durumu çevrimdışıdır.
-    report(false)
     connectivityManager.registerDefaultNetworkCallback(callback)
     return {
         stopped = true
