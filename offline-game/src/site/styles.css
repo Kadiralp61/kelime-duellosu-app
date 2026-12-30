@@ -1,0 +1,659 @@
+﻿@import "tailwindcss";
+@source "../src";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-correct: var(--correct);
+  --color-present: var(--present);
+  --color-absent: var(--absent);
+  --color-lilac: var(--lilac);
+  --color-surface: var(--surface);
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 1rem;
+  /* Koyu mor oyun temasÄ± */
+  --background: #18141e;
+  --foreground: #f2f2f5;
+  --card: #25202e;
+  --card-foreground: #f2f2f5;
+  --primary: #f5b027;
+  --primary-foreground: #18141e;
+  --secondary: #2d2738;
+  --secondary-foreground: #f2f2f5;
+  --muted: #2a2533;
+  --muted-foreground: #9e98a8;
+  --accent: #a68df0;
+  --accent-foreground: #18141e;
+  --destructive: #ef6a6a;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: #2a2533;
+  --ring: #f5b027;
+
+  /* Brand extras */
+  --lilac: #a68df0;
+  --surface: #25202e;
+  --surface-2: #302a3d;
+
+  /* Klasik harf kutusu renkleri */
+  --correct: #538d4e;
+  --present: #b59f3b;
+  --absent: #3a3a3c;
+  --tile-empty-border: #565758;
+  --key-bg: #818384;
+  --key-fg: #ffffff;
+
+  --gradient-romantic:
+    radial-gradient(900px 420px at 50% -8%, rgba(166, 141, 240, 0.18), transparent 62%),
+    radial-gradient(700px 300px at 80% 10%, rgba(245, 176, 39, 0.08), transparent 60%),
+    linear-gradient(180deg, #1b1723 0%, #18141e 100%);
+  --shadow-soft: 0 24px 70px -30px rgba(0, 0, 0, 0.65);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    background: var(--gradient-romantic);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    /* 100vh adres çubuğunu saymaz: mobilde sayfa çubuk kadar kayar, üst menü kaybolurdu */
+    min-height: 100dvh;
+  }
+  /* Android WebView: fixed attachment arka planı çizmiyor */
+  @media (max-width: 39.99rem) {
+    body {
+      background-attachment: scroll;
+    }
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Harf kutusu çevrilme animasyonu */
+@utility tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tile-size, 3.5rem);
+  height: var(--tile-size, 3.5rem);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: calc(var(--tile-size, 3.5rem) * 0.5);
+  text-transform: uppercase;
+  border-radius: 6px;
+  border: 2px solid var(--tile-empty-border);
+  background: transparent;
+  color: var(--color-foreground);
+  transform-style: preserve-3d;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.tile-filled {
+  border-color: #7a7585;
+  animation: pop 0.12s ease-out;
+}
+
+.tile-flip {
+  animation: flip 0.55s ease forwards;
+}
+
+/* Harfi çevirir; renk ancak karo yan döndüğünde ortaya çıkar. */
+.tile-reveal {
+  animation: tile-reveal 0.55s ease both;
+}
+
+.tile-correct {
+  background: var(--color-correct) !important;
+  border-color: var(--color-correct) !important;
+  color: white !important;
+}
+.tile-present {
+  background: var(--color-present) !important;
+  border-color: var(--color-present) !important;
+  color: white !important;
+}
+.tile-absent {
+  background: var(--color-absent) !important;
+  border-color: var(--color-absent) !important;
+  color: white !important;
+}
+
+/*
+ * Mağazadan alınan harf kutusu görünümleri. `tile-open`, sonucu henüz belli olmayan
+ * kutudur; yeşil, sarı ve gri sonuç kutuları her görünümde aynı kalır.
+ */
+[data-tile-theme] .tile-open {
+  background: var(--tile-open-bg) !important;
+  border-color: var(--tile-open-border) !important;
+  box-shadow: var(--tile-open-shadow, none);
+  color: var(--tile-open-fg, white) !important;
+}
+[data-tile-theme="klasik"] {
+  --tile-open-bg: var(--surface);
+  --tile-open-border: rgb(255 255 255 / 0.25);
+  --tile-open-shadow: none;
+  --tile-open-fg: white;
+}
+[data-tile-theme="lila-cam"] {
+  --tile-open-bg: linear-gradient(160deg, rgb(166 141 240 / 0.38), rgb(166 141 240 / 0.12));
+  --tile-open-border: rgb(166 141 240 / 0.7);
+  --tile-open-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  --tile-open-fg: white;
+}
+[data-tile-theme="altin-cerceve"] {
+  --tile-open-bg: linear-gradient(160deg, #2e2632, #18141e);
+  --tile-open-border: var(--primary);
+  --tile-open-shadow: inset 0 0 0 2px rgb(245 176 39 / 0.18);
+  --tile-open-fg: #ffe3a6;
+}
+[data-tile-theme="kraliyet"] {
+  --tile-open-bg: radial-gradient(circle at 50% 25%, #5b3f9e, #2a1d4d 75%);
+  --tile-open-border: var(--primary);
+  --tile-open-shadow: inset 0 0 10px rgb(245 176 39 / 0.35), 0 0 6px rgb(166 141 240 / 0.35);
+  --tile-open-fg: #ffd98a;
+}
+
+/*
+ * Oyun ekranı ölçüleri: üst başlık + tahta + 3 satır klavye, ekran yüksekliğine
+ * birlikte sığar. --cols kelime uzunluğudur; dar ekranda karo genişliğini sınırlar.
+ */
+@utility game-fit {
+  --cols: 5;
+  --tile-size: min(3.5rem, 6.1dvh, calc((100vw - 4rem) / var(--cols) - 0.375rem));
+  --key-height: clamp(2.1rem, 6.3dvh, 3.5rem);
+}
+
+/* Her satır 11 birimlik tek bir ızgarayı paylaşır: 10 tuş, 11 tuş, 1,5 + 8 + 1,5. */
+@utility keyboard {
+  --kb-gap: 0.25rem;
+  --kb-unit: calc((100% - 10 * var(--kb-gap)) / 11);
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  user-select: none;
+  @media (min-width: 641px) {
+    --kb-gap: 0.375rem;
+  }
+}
+@utility keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--kb-gap);
+}
+
+@utility key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--kb-unit);
+  height: var(--key-height, 3.25rem);
+  padding: 0;
+  border-radius: 8px;
+  background: var(--key-bg);
+  color: var(--key-fg);
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    transform 0.08s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+  &:active {
+    transform: scale(0.94);
+  }
+  @media (max-width: 640px) {
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+}
+@utility key-wide {
+  width: calc(var(--kb-unit) * 1.5 + var(--kb-gap) / 2);
+  font-size: 0.8rem;
+  @media (max-width: 640px) {
+    font-size: 0.62rem;
+  }
+}
+.key-correct {
+  background: var(--color-correct) !important;
+  color: white !important;
+}
+.key-present {
+  background: var(--color-present) !important;
+  color: white !important;
+}
+.key-absent {
+  background: var(--color-absent) !important;
+  color: #d7d7db !important;
+}
+
+/* Saray arka planının üstündeki kart: manzara görünür, yazı okunur kalır */
+@utility card-glass {
+  background: color-mix(in srgb, var(--color-background) 68%, transparent);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.35);
+  border: 1px solid rgb(245 176 39 / 0.22);
+}
+
+@utility card-soft {
+  background: var(--color-card);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--color-border);
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(0);
+  }
+  45% {
+    transform: rotateX(90deg);
+    background: transparent;
+    color: var(--color-foreground);
+  }
+  55% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0);
+  }
+}
+@keyframes tile-reveal {
+  0% {
+    transform: rotateX(0);
+    background-color: #25202e;
+  }
+  49% {
+    transform: rotateX(90deg);
+    background-color: #25202e;
+  }
+  50% {
+    transform: rotateX(90deg);
+    background-color: var(--tile-bg);
+  }
+  100% {
+    transform: rotateX(0);
+    background-color: var(--tile-bg);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes float-heart {
+  0% {
+    transform: translateY(0) rotate(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-80px) rotate(15deg);
+    opacity: 0;
+  }
+}
+
+@utility hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+
+/* Işıldayan altın başlık */
+.gold-title {
+  font-family: "Cinzel", var(--font-display);
+  letter-spacing: 0.01em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffe9b0, #f7c767 45%, #d9962f) text;
+  filter: drop-shadow(0 0 10px rgb(245 176 39 / 0.35));
+}
+
+/* Mod kartı: arkadaki saray görünür, koyuluk yalnızca yazının ve düğmenin arkasında yoğun */
+.mode-card {
+  background:
+    radial-gradient(circle at 50% 62%, var(--mode-glow), transparent 55%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--mode-from) 66%, transparent),
+      color-mix(in srgb, var(--mode-from) 58%, transparent) 40%,
+      color-mix(in srgb, var(--mode-to) 22%, transparent) 60%,
+      color-mix(in srgb, var(--mode-to) 42%, transparent)
+    );
+}
+@media (min-width: 640px) {
+  .mode-card {
+    background:
+      radial-gradient(circle at 82% 42%, var(--mode-glow), transparent 52%),
+      linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--mode-from) 66%, transparent),
+        color-mix(in srgb, var(--mode-from) 54%, transparent) 45%,
+        color-mix(in srgb, var(--mode-to) 26%, transparent) 75%
+      );
+  }
+}
+
+/* İşlemeli düğme levhaları: uçlar görselden, orta bölüm yazıya göre uzar */
+.plate {
+  border: solid transparent;
+  border-width: 0 var(--plate-cap);
+}
+.plate-gold {
+  --plate-cap: 1.85rem;
+  border-image: url("/home/dugme-altin.webp") 0 93 fill;
+}
+.plate-bronze {
+  --plate-cap: 2.1rem;
+  border-image: url("/home/dugme-bronz.webp") 0 110 fill;
+}
+
+.plate-streak {
+  --plate-cap: 1.3rem;
+  border-image: url("/home/plaka-seri.webp") 0 58 fill;
+}
+
+/* Ana sayfadaki altın çerçeveli lacivert paneller: günlük şerit ve görevler */
+.royal-panel {
+  isolation: isolate;
+  border: 2px solid #b98f55;
+  background: linear-gradient(100deg, #241e2c, #23243d 32%, #25233a 60%, #2a202e);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 0.45);
+}
+.royal-title {
+  color: transparent;
+  background: linear-gradient(180deg, #fbe3b3, #e9bf7c 60%, #d3a05c) text;
+}
+/* Çerçevesinin dört yanında küçük uç bulunan altın düğme */
+.royal-button {
+  position: relative;
+  border: 2px solid #2b1a08;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd36f, #f5b027 55%, #dd9320);
+  box-shadow:
+    0 0 0 2px #d9ac62,
+    0 0 20px rgb(245 176 39 / 0.45);
+  color: #2b1a08;
+}
+.royal-button::before,
+.royal-button::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: #d9ac62;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.royal-button::before {
+  inset: 25% -9px;
+}
+.royal-button::after {
+  inset: -9px 38%;
+}
+
+/* Kristal dokulu marka yazısı: doku harflerin içinde, ışıma ve iki parıltı arkada */
+.brand-letter {
+  background: url("/kristal.webp") 0 58% / auto 1.15em;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.brand-glow {
+  color: transparent;
+  text-shadow: 0 0 9px rgb(124 92 230 / 0.55);
+}
+.brand-crystal::before,
+.brand-crystal::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 1em;
+  height: 1em;
+  pointer-events: none;
+  rotate: 45deg;
+  background:
+    radial-gradient(closest-side, rgb(226 240 255 / 0.95), rgb(140 190 255 / 0.3) 25%, transparent 60%),
+    radial-gradient(50% 4% at center, #cfe4ff, transparent),
+    radial-gradient(4% 50% at center, #cfe4ff, transparent);
+}
+.brand-crystal::before {
+  top: -0.12em;
+  left: -0.36em;
+}
+.brand-crystal::after {
+  right: -0.4em;
+  bottom: -0.02em;
+  scale: 0.8;
+}
+
+/* Brand micro-animations (header logo + title) */
+.brand-logo-wiggle {
+  animation: brand-logo-wiggle 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.brand-logo-flip {
+  animation: brand-logo-flip 0.78s cubic-bezier(0.4, 0, 0.2, 1) both;
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+}
+.brand-logo-pop {
+  animation: brand-logo-pop 0.65s cubic-bezier(0.2, 0.9, 0.2, 1) both;
+}
+.brand-shimmer {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 211, 106, 0) 20%,
+    rgba(255, 211, 106, 0.85) 50%,
+    rgba(245, 176, 39, 0.2) 65%,
+    transparent 100%
+  );
+  filter: blur(0.5px);
+  mix-blend-mode: screen;
+  animation: brand-shimmer 0.8s ease-out forwards;
+}
+.brand-letter-wave {
+  animation: brand-letter-wave 0.62s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform;
+}
+.brand-spark {
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, #fff3b8 0%, #ffd36a 35%, #f5b027 100%);
+  box-shadow: 0 0 8px rgba(245, 176, 39, 0.9);
+  opacity: 0;
+  animation: brand-spark 0.8s ease-out forwards;
+}
+
+@keyframes brand-logo-wiggle {
+  0% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(245, 176, 39, 0)); }
+  18% { transform: rotate(-10deg) scale(1.08); filter: drop-shadow(0 0 10px rgba(245, 176, 39, 0.45)); }
+  36% { transform: rotate(8deg) scale(1.06); }
+  54% { transform: rotate(-6deg) scale(1.04); }
+  72% { transform: rotate(4deg) scale(1.02); }
+  100% { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 0 rgba(245, 176, 39, 0)); }
+}
+
+@keyframes brand-shimmer {
+  0% { transform: translateX(0) skewX(-18deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(420%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes brand-logo-flip {
+  0% { transform: perspective(500px) rotateY(0deg) scale(1); }
+  35% { transform: perspective(500px) rotateY(180deg) scale(1.08); }
+  70% { transform: perspective(500px) rotateY(360deg) scale(1.04); }
+  100% { transform: perspective(500px) rotateY(360deg) scale(1); }
+}
+
+@keyframes brand-letter-wave {
+  0% { transform: translateY(0); color: inherit; text-shadow: none; }
+  30% { transform: translateY(-5px); color: #ffd36a; text-shadow: 0 0 14px rgba(245, 176, 39, 0.35); }
+  60% { transform: translateY(1px); color: #f5b027; }
+  100% { transform: translateY(0); color: inherit; text-shadow: none; }
+}
+
+@keyframes brand-logo-pop {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 176, 39, 0)); }
+  30% { transform: scale(0.94); }
+  60% { transform: scale(1.08); filter: drop-shadow(0 0 12px rgba(245, 176, 39, 0.5)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(245, 176, 39, 0)); }
+}
+
+@keyframes brand-spark {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translate(var(--sx, 10px), var(--sy, -10px)) scale(0.2); opacity: 0; }
+}
+
+/* Kraliyet Yolculuğu: süzülen harf taşları ve parlayan yıldız kapısı */
+.story-float {
+  animation: story-float 3.6s ease-in-out infinite;
+}
+@keyframes story-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes story-shimmer {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+
+/* Mod kartı illüstrasyonları ve masal manzarası */
+.art-float {
+  animation: story-float 3.8s ease-in-out infinite;
+}
+/* Günlük sahnedeki taş ve simgelerin ortak görseli */
+.scene-sprite {
+  background-image: url("/daily/taslar.webp");
+  background-image: image-set(
+    url("/daily/taslar.avif") type("image/avif"),
+    url("/daily/taslar.webp") type("image/webp")
+  );
+}
+.scene-float {
+  animation: scene-float 6.5s ease-in-out infinite;
+}
+.art-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: art-twinkle 2.8s ease-in-out infinite;
+}
+@keyframes scene-float {
+  0%, 100% { transform: translateY(-5px) rotate(-1.5deg); }
+  50% { transform: translateY(7px) rotate(2deg); }
+}
+@keyframes art-twinkle {
+  0%, 100% { opacity: 0.95; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.72); }
+}
+
+/* Günlük Mod: oyun alanının yanında kalan sütun ve içindeki taşların ölçüsü (--d) */
+.daily-side {
+  --side-width: calc((100vw - 43rem) / 2);
+  --d: clamp(0.62px, min(var(--side-width) / 350, (100dvh - 4rem) / 619), 1.4px);
+  width: var(--side-width);
+}
+.daily-compact {
+  --d: 0.56px;
+}
+
+/* Taş yolun çevresinde süzülen altın parıltılar */
+.path-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff3cf 0%, #f5b027 45%, transparent 72%);
+  animation: path-mote 5s ease-in-out infinite;
+}
+@keyframes path-mote {
+  0% { transform: translate(0, 12px) scale(0.5); opacity: 0; }
+  35% { opacity: 0.95; }
+  100% { transform: translate(var(--mx, 8px), -44px) scale(1); opacity: 0; }
+}
+
+/*
+ * Kraliyet Yolculuğu haritası. --u, 1344 piksel genişliğindeki özgün görselin
+ * bir pikselinin ekrandaki karşılığıdır; tüm konumlar bu birimle verilir.
+ */
+.story-map {
+  container-type: inline-size;
+}
+.story-map-canvas {
+  --u: max(100cqw / 1344, 0.8px);
+  /* Dar ekranda görsel yolun çevresine kırpılır */
+  --map-left: max(100cqw - 1344 * var(--u), min(0px, 50cqw - 690 * var(--u)));
+}
+/* Harita kendi manzarasını taşır; arkadaki sabit görsel yalnız diğer ekranlarda görünür */
+body:has(.story-map) [data-scene="story"] img {
+  display: none;
+}
+.story-node-lit {
+  animation: story-node-pulse 2.4s ease-in-out infinite;
+}
+@keyframes story-node-pulse {
+  50% { opacity: 0.6; transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-node-lit,
+  .art-float,
+  .art-twinkle,
+  .scene-float,
+  .story-float {
+    animation: none;
+  }
+  .path-mote {
+    animation: none;
+    opacity: 0.5;
+  }
+}

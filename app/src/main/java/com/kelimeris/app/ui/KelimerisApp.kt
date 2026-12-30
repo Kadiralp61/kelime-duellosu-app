@@ -16,6 +16,7 @@ fun KelimerisApp() {
     val context = LocalContext.current
     var showSplash by remember { mutableStateOf(true) }
     var hasInternet by remember { mutableStateOf(true) }
+    var playingOffline by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         hasInternet = isNetworkAvailable(context)
@@ -25,12 +26,19 @@ fun KelimerisApp() {
 
     when {
         showSplash -> SplashScreen()
+        playingOffline -> OfflineGameScreen(
+            onLeave = {
+                hasInternet = isNetworkAvailable(context)
+                playingOffline = false
+            }
+        )
         hasInternet -> GameWebViewScreen(
             url = AppConstants.APP_URL,
             onConnectionProblem = { hasInternet = false }
         )
         else -> NoInternetScreen(
-            onRetry = { hasInternet = isNetworkAvailable(context) }
+            onRetry = { hasInternet = isNetworkAvailable(context) },
+            onPlayOffline = { playingOffline = true }
         )
     }
 }

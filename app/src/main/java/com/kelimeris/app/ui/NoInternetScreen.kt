@@ -1,5 +1,7 @@
 package com.kelimeris.app.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,10 +12,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import com.kelimeris.app.R
 
 @Composable
-fun NoInternetScreen(onRetry: () -> Unit) {
+fun NoInternetScreen(onRetry: () -> Unit, onPlayOffline: () -> Unit) {
     DesignCanvas(
         art = R.drawable.no_internet_art,
         artDescription = "Kelimeris. İnternet Bağlantısı Yok",
@@ -21,7 +24,7 @@ fun NoInternetScreen(onRetry: () -> Unit) {
         bottomColor = Color(0xFF181428)
     ) {
         DesignText(
-            text = "Kelimeris’i oynayabilmek için aktif bir internet\nbağlantısına ihtiyacın var.",
+            text = "Çevrimiçi oynamak için aktif bir internet\nbağlantısına ihtiyacın var.",
             color = Color(0xFFBDB9C6),
             y = 970f,
             height = 78f,
@@ -35,6 +38,22 @@ fun NoInternetScreen(onRetry: () -> Unit) {
                 .clip(RoundedCornerShape(d(16f)))
                 .clickable(role = Role.Button, onClick = onRetry)
                 .semantics { contentDescription = "Tekrar Dene" }
+        )
+        Box(
+            modifier = Modifier
+                .place(196f, 1208f, 280f, 76f)
+                .clip(RoundedCornerShape(d(16f)))
+                .background(Color(0xFF25202E))
+                .border(d(2.5f), Color(0xFFF5B027), RoundedCornerShape(d(16f)))
+                .clickable(role = Role.Button, onClick = onPlayOffline)
+        )
+        DesignText(
+            text = "İnternetsiz Oyna",
+            color = Color(0xFFFFD98A),
+            y = 1208f,
+            height = 76f,
+            fontPx = 28f,
+            fontWeight = FontWeight.Bold
         )
         DesignText(
             text = "Lütfen ağ bağlantını kontrol et ve tekrar dene",

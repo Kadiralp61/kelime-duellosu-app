@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -114,7 +115,8 @@ fun DesignScope.DesignText(
     y: Float,
     height: Float,
     fontPx: Float,
-    linePx: Float = fontPx * 1.3f
+    linePx: Float = fontPx * 1.3f,
+    fontWeight: FontWeight? = null
 ) {
     val density = LocalDensity.current
     Box(
@@ -124,6 +126,7 @@ fun DesignScope.DesignText(
         Text(
             text = text,
             color = color,
+            fontWeight = fontWeight,
             fontSize = with(density) { d(fontPx).toSp() },
             lineHeight = with(density) { d(linePx).toSp() },
             textAlign = TextAlign.Center
