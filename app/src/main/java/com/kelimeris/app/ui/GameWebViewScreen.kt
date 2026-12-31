@@ -76,7 +76,8 @@ fun GameWebViewScreen(
                         if (generation < MAX_RELOADS_AFTER_CRASH) generation++ else onConnectionProblem()
                     }
                 ).also {
-                    it.loadUrl(url)
+                    // Sayfanın kendisi her açılışta siteden istenir; site güncellenince eski sürüm açılmaz.
+                    it.loadUrl(url, mapOf("Cache-Control" to "no-cache"))
                     webViewRef = it
                 }
             },
@@ -113,7 +114,8 @@ private fun createGameWebView(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             isAlgorithmicDarkeningAllowed = false
         }
-        cacheMode = WebSettings.LOAD_NO_CACHE
+        // Dosyalar sitenin verdiği süre kadar telefonda saklanır; her açılışta yeniden inmez.
+        cacheMode = WebSettings.LOAD_DEFAULT
         useWideViewPort = true
         loadWithOverviewMode = true
         allowFileAccess = false
